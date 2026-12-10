@@ -4,13 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
-    // Display all courses
+    // Display courses based on user role
     public function index()
     {
-        $courses = Course::all();
+        $user = auth()->user();
+
+        if ($user->role === 'admin') {
+            $courses = Course::all();
+        } else {
+            $courses = $user->courses()->get();
+        }
 
         return view('course.list', ['courses' => $courses]);
     }
@@ -32,9 +39,10 @@ class CourseController extends Controller
             'difficulty' => 'required|in:Easy,Medium,Hard',
         ]);
 
-        $validated['is_active'] = $request->has('is_active');
+        $validated['is_active'] = $request->boolean('is_active');
 
-        $course = Course::create($validated);
+        // Automatically associate the course with the logged-in user
+        $course = $request->user()->courses()->create($validated);
 
         return redirect()->route('courses.index')
             ->with('success', "Course {$course->name} created successfully!");
@@ -45,6 +53,8 @@ class CourseController extends Controller
     {
         $course = Course::findOrFail($id);
 
+        Gate::authorize('manage-course', $course);
+
         return view('course.detail', ['course' => $course]);
     }
 
@@ -52,6 +62,8 @@ class CourseController extends Controller
     public function edit(string $id)
     {
         $course = Course::findOrFail($id);
+
+        Gate::authorize('manage-course', $course);
 
         return view('course.edit', ['course' => $course]);
     }
@@ -61,6 +73,8 @@ class CourseController extends Controller
     {
         $course = Course::findOrFail($id);
 
+        Gate::authorize('manage-course', $course);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -69,11 +83,11 @@ class CourseController extends Controller
             'difficulty' => 'required|in:Easy,Medium,Hard',
         ]);
 
-        $validated['is_active'] = $request->has('is_active');
+        $validated['is_active'] = $request->boolean('is_active');
 
         $course->update($validated);
 
-        return redirect('/courses/' . $course->id)
+        return redirect()->route('courses.show', $course)
             ->with('success', 'Course updated successfully!');
     }
 
@@ -82,9 +96,11 @@ class CourseController extends Controller
     {
         $course = Course::findOrFail($id);
 
+        Gate::authorize('manage-course', $course);
+
         $course->delete();
 
-        return redirect('/courses')
+        return redirect()->route('courses.index')
             ->with('success', 'Course deleted successfully!');
     }
 }
