@@ -3,6 +3,13 @@
 <head><title>Courses</title></head>
 <body>
     <h1>Courses</h1>
+    <p>Welcome, {{ auth()->user()->name }}!</p>
+
+<form action="{{ route('logout') }}" method="POST">
+    @csrf
+    <button type="submit">Logout</button>
+</form>
+<br>
 
     @if(session('success'))
         <p>{{ session('success') }}</p>
