@@ -1,102 +1,75 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Training Institute</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
-
-        .container {
-            background: white;
-            padding: 30px;
-            width: 350px;
-            border-radius: 10px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
-        }
-
-        h2 {
-            text-align: center;
-        }
-
-        label {
-            display: block;
-            margin-top: 15px;
-        }
-
-        input {
-            width: 100%;
-            padding: 10px;
-            margin-top: 6px;
-            box-sizing: border-box;
-        }
-
-        button {
-            width: 100%;
-            padding: 11px;
-            margin-top: 20px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-
-        .error {
-            color: red;
-            font-size: 14px;
-            margin-top: 10px;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
 
-<div class="container">
+<body class="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-10">
 
-    <h2>Login</h2>
+    <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-lg">
 
-    @if ($errors->any())
-        <div class="error">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-900">
+                Training Institute
+            </h1>
+            <p class="mt-2 text-sm text-gray-500">
+                Sign in to your account
+            </p>
         </div>
-    @endif
 
-    <form method="POST" action="{{ route('login.store') }}">
-        @csrf
+        <h2 class="mb-6 text-xl font-semibold text-gray-800">
+            Login
+        </h2>
 
-        <label>Email</label>
-        <input
-            type="email"
-            name="email"
-            value="{{ old('email') }}"
-            required
-        >
+        @if ($errors->any())
+            <x-alert type="error">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </x-alert>
+        @endif
 
-        <label>Password</label>
-        <input
-            type="password"
-            name="password"
-            required
-        >
+        <form method="POST" action="{{ route('login.store') }}">
+            @csrf
 
-        <button type="submit">Login</button>
-    </form>
+            <x-form-input
+                name="email"
+                label="Email"
+                type="email"
+                placeholder="Enter your email"
+                :value="old('email')"
+                required
+            />
 
-    <p style="text-align:center;">
-        Don't have an account?
-        <a href="{{ route('register') }}">Register here</a>
-    </p>
+            <x-form-input
+                name="password"
+                label="Password"
+                type="password"
+                placeholder="Enter your password"
+                required
+            />
 
-</div>
+            <button
+                type="submit"
+                class="mt-2 w-full rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                Login
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-gray-600">
+            Don't have an account?
+            <a
+                href="{{ route('register') }}"
+                class="font-semibold text-blue-600 hover:text-blue-800">
+                Register here
+            </a>
+        </p>
+
+    </div>
 
 </body>
 </html>

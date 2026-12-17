@@ -1,119 +1,91 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register - Training Institute</title>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-        }
-
-        .container {
-            background: white;
-            padding: 30px;
-            width: 350px;
-            border-radius: 10px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
-        }
-
-        h2 {
-            text-align: center;
-        }
-
-        label {
-            display: block;
-            margin-top: 15px;
-        }
-
-        input {
-            width: 100%;
-            padding: 10px;
-            margin-top: 6px;
-            box-sizing: border-box;
-        }
-
-        button {
-            width: 100%;
-            padding: 11px;
-            margin-top: 20px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            cursor: pointer;
-        }
-
-        .error {
-            color: red;
-            font-size: 14px;
-            margin-top: 10px;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body>
+<body class="flex min-h-screen items-center justify-center bg-gray-100 px-4 py-10">
 
-<div class="container">
+    <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-lg">
 
-    <h2>Create Account</h2>
-
-    @if ($errors->any())
-        <div class="error">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-900">
+                Training Institute
+            </h1>
+            <p class="mt-2 text-sm text-gray-500">
+                Create your account to get started
+            </p>
         </div>
-    @endif
 
-    <form method="POST" action="{{ route('register.store') }}">
-        @csrf
+        <h2 class="mb-6 text-xl font-semibold text-gray-800">
+            Create Account
+        </h2>
 
-        <label>Name</label>
-        <input
-            type="text"
-            name="name"
-            value="{{ old('name') }}"
-            required
-        >
+        @if ($errors->any())
+            <x-alert type="error">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </x-alert>
+        @endif
 
-        <label>Email</label>
-        <input
-            type="email"
-            name="email"
-            value="{{ old('email') }}"
-            required
-        >
+        <form method="POST" action="{{ route('register.store') }}">
+            @csrf
 
-        <label>Password</label>
-        <input
-            type="password"
-            name="password"
-            required
-        >
+            <x-form-input
+                name="name"
+                label="Name"
+                placeholder="Enter your name"
+                :value="old('name')"
+                required
+            />
 
-        <label>Confirm Password</label>
-        <input
-            type="password"
-            name="password_confirmation"
-            required
-        >
+            <x-form-input
+                name="email"
+                label="Email"
+                type="email"
+                placeholder="Enter your email"
+                :value="old('email')"
+                required
+            />
 
-        <button type="submit">Register</button>
-    </form>
+            <x-form-input
+                name="password"
+                label="Password"
+                type="password"
+                placeholder="Create a password"
+                required
+            />
 
-    <p style="text-align:center;">
-        Already have an account?
-        <a href="{{ route('login') }}">Login here</a>
-    </p>
+            <x-form-input
+                name="password_confirmation"
+                label="Confirm Password"
+                type="password"
+                placeholder="Confirm your password"
+                required
+            />
 
-</div>
+            <button
+                type="submit"
+                class="mt-2 w-full rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                Register
+            </button>
+        </form>
+
+        <p class="mt-6 text-center text-sm text-gray-600">
+            Already have an account?
+            <a
+                href="{{ route('login') }}"
+                class="font-semibold text-blue-600 hover:text-blue-800">
+                Login here
+            </a>
+        </p>
+
+    </div>
 
 </body>
 </html>

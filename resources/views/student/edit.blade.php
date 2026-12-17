@@ -1,43 +1,86 @@
-<!DOCTYPE html>
-<html>
-<head><title>Edit Student</title></head>
-<body>
-    <h1>Edit Student</h1>
+
+@extends('components.layouts.app')
+
+@section('title', 'Edit Student - Training Institute')
+
+@section('content')
+
+<div class="mx-auto max-w-3xl">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Edit Student</h1>
+        <p class="mt-2 text-sm text-gray-600">
+            Update the details of this student.
+        </p>
+    </div>
+
     @if($errors->any())
-        <div>
-            <h3>Please fix the following errors:</h3>
-            <ul>
+        <x-alert type="error">
+            <p class="mb-2 font-semibold">Please fix the following errors:</p>
+            <ul class="list-inside list-disc">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-        </div>
+        </x-alert>
     @endif
-    <form action="/students/{{ $student->id }}" method="POST">
-        @csrf
-        @method('PUT')
-        <div>
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name" value="{{ old('name', $student->name) }}">
-        </div><br>
-        <div>
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" value="{{ old('email', $student->email) }}">
-        </div><br>
-        <div>
-            <label for="phone">Phone</label>
-            <input type="text" id="phone" name="phone" value="{{ old('phone', $student->phone) }}">
-        </div><br>
-        <div>
-            <label for="address">Address</label>
-            <textarea id="address" name="address">{{ old('address', $student->address) }}</textarea>
-        </div><br>
-        <div>
-            <label for="date_of_birth">Date of Birth</label>
-            <input type="date" id="date_of_birth" name="date_of_birth" value="{{ old('date_of_birth', $student->date_of_birth) }}">
-        </div><br>
-        <button type="submit">Update Student</button>
-    </form><br>
-    <a href="/students">Back to Students</a>
-</body>
-</html>
+
+    <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+        <form action="/students/{{ $student->id }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <x-form-input
+                name="name"
+                label="Name"
+                :value="$student->name"
+                placeholder="Enter student name"
+            />
+
+            <x-form-input
+                name="email"
+                label="Email"
+                type="email"
+                :value="$student->email"
+                placeholder="Enter email address"
+            />
+
+            <x-form-input
+                name="phone"
+                label="Phone"
+                :value="$student->phone"
+                placeholder="Enter phone number"
+            />
+
+            <x-form-textarea
+                name="address"
+                label="Address"
+                :value="$student->address"
+                placeholder="Enter student address"
+                rows="3"
+            />
+
+            <x-form-input
+                name="date_of_birth"
+                label="Date of Birth"
+                type="date"
+                :value="$student->date_of_birth"
+            />
+
+            <div class="flex flex-col gap-3 sm:flex-row">
+                <button
+                    type="submit"
+                    class="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+                    Update Student
+                </button>
+
+                <a
+                    href="/students"
+                    class="rounded-lg border border-gray-300 px-5 py-3 text-center text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
+                    Back to Students
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@endsection

@@ -1,65 +1,91 @@
-<!DOCTYPE html>
-<html>
-<head><title>Courses</title></head>
-<body>
-    <h1>Courses</h1>
-    <p>Welcome, {{ auth()->user()->name }}!</p>
-    <input
-    type="text"
-    id="course-search"
-    placeholder="Search Courses..."
->
 
-<form action="{{ route('logout') }}" method="POST">
-    @csrf
-    <button type="submit">Logout</button>
-</form>
-<br>
+@extends('components.layouts.app')
 
-    @if(session('success'))
-        <p>{{ session('success') }}</p>
-    @endif
+@section('title', 'Courses - Training Institute')
 
-    <a href="/courses/create">Create Course</a>
+@section('content')
 
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Duration (Weeks)</th>
-                <th>Fee</th>
-                <th>Difficulty</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody id="course-table-body">
-            @forelse($courses as $course)
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Courses</h1>
+        <p class="mt-2 text-sm text-gray-600">
+            Welcome, {{ auth()->user()->name }}! Manage your courses below.
+        </p>
+    </div>
+
+    <a href="/courses/create"
+       class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+        + Create Course
+    </a>
+</div>
+
+@if(session('success'))
+    <x-alert type="success">
+        {{ session('success') }}
+    </x-alert>
+@endif
+
+<div class="rounded-xl bg-white p-5 shadow-sm ring-1 ring-gray-200">
+
+    <div class="mb-5">
+        <label for="course-search" class="mb-2 block text-sm font-medium text-gray-700">
+            Search Courses
+        </label>
+
+        <input
+            type="text"
+            id="course-search"
+            placeholder="Search by course name..."
+            class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200 sm:max-w-md"
+        >
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full min-w-[700px] text-left text-sm">
+            <thead class="bg-gray-50 text-xs uppercase tracking-wider text-gray-600">
                 <tr>
-                    <td>{{ $course->id }}</td>
-                    <td>{{ $course->name }}</td>
-                    <td>{{ $course->duration }}</td>
-                    <td>${{ $course->fee }}</td>
-                    <td>{{ $course->difficulty }}</td>
-                    <td>{{ $course->is_active ? 'Active' : 'Inactive' }}</td>
-                    <td>
-                        <a href="/courses/{{ $course->id }}">View</a>
-                        <a href="/courses/{{ $course->id }}/edit">Edit</a>
-                        <form action="/courses/{{ $course->id }}" method="POST" style="display:inline">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit">Delete</button>
-                        </form>
-                    </td>
+                    <th class="px-4 py-3">ID</th>
+                    <th class="px-4 py-3">Name</th>
+                    <th class="px-4 py-3">Duration (Weeks)</th>
+                    <th class="px-4 py-3">Fee</th>
+                    <th class="px-4 py-3">Difficulty</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Actions</th>
                 </tr>
-            @empty
-                <tr>
-                    <td colspan="7">No courses found.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+
+            <tbody id="course-table-body" class="divide-y divide-gray-200 text-gray-700">
+                @forelse($courses as $course)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3">{{ $course->id }}</td>
+                        <td class="px-4 py-3 font-medium text-gray-900">{{ $course->name }}</td>
+                        <td class="px-4 py-3">{{ $course->duration }}</td>
+                        <td class="px-4 py-3">${{ $course->fee }}</td>
+                        <td class="px-4 py-3">{{ $course->difficulty }}</td>
+                        <td class="px-4 py-3">{{ $course->is_active ? 'Active' : 'Inactive' }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-3">
+                                <a href="/courses/{{ $course->id }}" class="font-medium text-blue-600 hover:underline">View</a>
+                                <a href="/courses/{{ $course->id }}/edit" class="font-medium text-indigo-600 hover:underline">Edit</a>
+                                <form action="/courses/{{ $course->id }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="font-medium text-red-600 hover:underline">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+                            No courses found.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 
 <script>
     const courseSearch = document.getElementById('course-search');
@@ -104,28 +130,31 @@
 
             if (courses.length === 0) {
                 courseTableBody.innerHTML =
-                    '<tr><td colspan="7">No courses found.</td></tr>';
+                    '<tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">No courses found.</td></tr>';
                 return;
             }
 
             courses.forEach(course => {
                 const row = document.createElement('tr');
+                row.className = 'border-b border-gray-200 hover:bg-gray-50';
 
                 row.innerHTML = `
-                    <td>${course.id}</td>
-                    <td>${escapeHtml(course.name)}</td>
-                    <td>${course.duration}</td>
-                    <td>$${course.fee}</td>
-                    <td>${escapeHtml(course.difficulty)}</td>
-                    <td>${course.is_active ? 'Active' : 'Inactive'}</td>
-                    <td>
-                        <a href="/courses/${course.id}">View</a>
-                        <a href="/courses/${course.id}/edit">Edit</a>
-                        <form action="/courses/${course.id}" method="POST" style="display:inline">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit">Delete</button>
-                        </form>
+                    <td class="px-4 py-3">${course.id}</td>
+                    <td class="px-4 py-3 font-medium">${escapeHtml(course.name)}</td>
+                    <td class="px-4 py-3">${course.duration}</td>
+                    <td class="px-4 py-3">$${course.fee}</td>
+                    <td class="px-4 py-3">${escapeHtml(course.difficulty)}</td>
+                    <td class="px-4 py-3">${course.is_active ? 'Active' : 'Inactive'}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            <a class="font-medium text-blue-600 hover:underline" href="/courses/${course.id}">View</a>
+                            <a class="font-medium text-indigo-600 hover:underline" href="/courses/${course.id}/edit">Edit</a>
+                            <form action="/courses/${course.id}" method="POST">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="font-medium text-red-600 hover:underline">Delete</button>
+                            </form>
+                        </div>
                     </td>
                 `;
 
@@ -140,7 +169,7 @@
             console.error('Course search failed:', error);
 
             courseTableBody.innerHTML =
-                '<tr><td colspan="7">Unable to load courses. Please try again.</td></tr>';
+                '<tr><td colspan="7" class="px-4 py-8 text-center text-red-600">Unable to load courses. Please try again.</td></tr>';
         }
     }
 
@@ -155,5 +184,4 @@
     }
 </script>
 
-</body>
-</html>
+@endsection
