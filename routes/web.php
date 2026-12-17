@@ -35,7 +35,15 @@ Route::post('/logout', [AuthController::class, 'logout'])
 // Protected application routes
 Route::middleware('auth')->group(function () {
 
+    // Student data for search and pagination
+    Route::get('/students/data', [StudentController::class, 'data'])
+        ->name('students.data');
+
     Route::resource('students', StudentController::class);
+
+    // Course search
+    Route::get('/courses/search', [CourseController::class, 'search'])
+        ->name('courses.search');
 
     Route::resource('courses', CourseController::class);
 
