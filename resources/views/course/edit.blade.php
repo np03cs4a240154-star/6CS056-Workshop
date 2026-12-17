@@ -1,63 +1,107 @@
-<!DOCTYPE html>
-<html>
-<head><title>Edit Course</title></head>
-<body>
-    <h1>Edit Course</h1>
+
+@extends('components.layouts.app')
+
+@section('title', 'Edit Course - Training Institute')
+
+@section('content')
+
+<div class="mx-auto max-w-3xl">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Edit Course</h1>
+        <p class="mt-2 text-sm text-gray-600">
+            Update the details of this course.
+        </p>
+    </div>
 
     @if($errors->any())
-        <div>
-            <h3>Please fix the following errors:</h3>
-            <ul>
+        <x-alert type="error">
+            <p class="mb-2 font-semibold">Please fix the following errors:</p>
+            <ul class="list-inside list-disc">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-        </div>
+        </x-alert>
     @endif
 
-    <form action="/courses/{{ $course->id }}" method="POST">
-        @csrf
-        @method('PUT')
+    <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+        <form action="/courses/{{ $course->id }}" method="POST">
+            @csrf
+            @method('PUT')
 
-        <div>
-            <label for="name">Course Name</label>
-            <input type="text" id="name" name="name" value="{{ old('name', $course->name) }}">
-        </div><br>
+            <x-form-input
+                name="name"
+                label="Course Name"
+                :value="$course->name"
+                placeholder="Enter course name"
+            />
 
-        <div>
-            <label for="description">Description</label>
-            <textarea id="description" name="description">{{ old('description', $course->description) }}</textarea>
-        </div><br>
+            <x-form-textarea
+                name="description"
+                label="Description"
+                :value="$course->description"
+                placeholder="Enter course description"
+                rows="4"
+            />
 
-        <div>
-            <label for="duration">Duration (weeks)</label>
-            <input type="number" id="duration" name="duration" value="{{ old('duration', $course->duration) }}">
-        </div><br>
+            <x-form-input
+                name="duration"
+                label="Duration (weeks)"
+                type="number"
+                :value="$course->duration"
+                placeholder="Enter duration in weeks"
+            />
 
-        <div>
-            <label for="fee">Fee</label>
-            <input type="number" step="0.01" id="fee" name="fee" value="{{ old('fee', $course->fee) }}">
-        </div><br>
+            <x-form-input
+                name="fee"
+                label="Fee"
+                type="number"
+                :value="$course->fee"
+                placeholder="Enter course fee"
+                step="0.01"
+            />
 
-        <div>
-            <label for="difficulty">Difficulty</label>
-            <select id="difficulty" name="difficulty">
-                <option value="Easy" {{ old('difficulty', $course->difficulty) == 'Easy' ? 'selected' : '' }}>Easy</option>
-                <option value="Medium" {{ old('difficulty', $course->difficulty) == 'Medium' ? 'selected' : '' }}>Medium</option>
-                <option value="Hard" {{ old('difficulty', $course->difficulty) == 'Hard' ? 'selected' : '' }}>Hard</option>
-            </select>
-        </div><br>
+            <x-form-select
+                name="difficulty"
+                label="Difficulty"
+                :value="$course->difficulty"
+                :options="[
+                    'Easy' => 'Easy',
+                    'Medium' => 'Medium',
+                    'Hard' => 'Hard',
+                ]"
+            />
 
-        <div>
-            <label for="is_active">
-                <input type="checkbox" id="is_active" name="is_active" value="1" {{ old('is_active', $course->is_active) ? 'checked' : '' }}>
-                Is Active
-            </label>
-        </div><br>
+            <div class="mb-6 flex items-center gap-3">
+                <input
+                    type="checkbox"
+                    id="is_active"
+                    name="is_active"
+                    value="1"
+                    {{ old('is_active', $course->is_active) ? 'checked' : '' }}
+                    class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                >
 
-        <button type="submit">Update Course</button>
-    </form><br>
+                <label for="is_active" class="text-sm font-medium text-gray-700">
+                    Is Active
+                </label>
+            </div>
 
-    <a href="/courses">Back to Courses</a>
-</body>
-</html>
+            <div class="flex flex-col gap-3 sm:flex-row">
+                <button
+                    type="submit"
+                    class="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+                    Update Course
+                </button>
+
+                <a
+                    href="/courses"
+                    class="rounded-lg border border-gray-300 px-5 py-3 text-center text-sm font-semibold text-gray-700 transition hover:bg-gray-50">
+                    Back to Courses
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@endsection

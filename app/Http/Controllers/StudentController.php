@@ -8,13 +8,44 @@ use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
-    // Display all students
-    public function index()
-    {
-        $students = Student::all();
+    // Display students page
+public function index()
+{
+    return view('student.list');
+}
+// Return student data with search and pagination
+public function data(Request $request)
+{
+    $search = $request->input('search', '');
+    $page = max(1, (int) $request->input('page', 1));
 
-        return view('student.list', ['students' => $students]);
+    $query = Student::query();
+
+    if ($search !== '') {
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'LIKE', '%' . $search . '%')
+              ->orWhere('email', 'LIKE', '%' . $search . '%');
+        });
     }
+
+    $perPage = 5;
+
+    $totalStudents = $query->count();
+
+    $students = $query
+        ->orderBy('id')
+        ->skip(($page - 1) * $perPage)
+        ->take($perPage)
+        ->get();
+
+    $lastPage = max(1, (int) ceil($totalStudents / $perPage));
+
+    return response()->json([
+        'students' => $students,
+        'current_page' => $page,
+        'last_page' => $lastPage,
+    ]);
+}
 
     // Show create student form
     public function create()
